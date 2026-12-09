@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Future Forests Site Twin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: a scale model of the field you can walk round and take apart. The model fills the left; the right column is the sheet for whatever is selected, in the same drawing-set language as the DB Rover twin. */
+:root {
+  --paper: #eef1ec;
+  --sheet: #f8faf6;
+  --sky: #dfe9ee;        /* model backdrop */
+  --grid: #dfe5de;
+  --ink: #1b292c;
+  --ink-2: #4d5c5e;
+  --ink-3: #6f7d7c;
+  --line: #b9c3bf;
+  --co2: #c2561a;        /* CO2 treatment and CO2 pipework */
+  --co2-soft: #f6e2d3;
+  --ctl: #2c6390;        /* control chambers and the data bus */
+  --ctl-soft: #dbe7f1;
+  --open: #3b7a4b;       /* open plots and planting */
+  --open-soft: #dbeadb;
+  --warn: #b8680c;
+  --focus: #2c6390;
+  /* Chamber system mode: subsystem colours. Treatment colours above mean treatments only, so these are a separate set; each also has its own line style and label. */
+  --sys-gas: #c9307a; --sys-air: #1699b5; --sys-sensing: #c99700; --sys-control: #1b292c; --sys-control-2: #ffffff; --sys-data: #5b3cc4; --sys-power: #8f1d2c;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0f1513; --sheet: #141c19; --sky: #1a2327; --grid: #1f2a26; --ink: #dde6e1; --ink-2: #a2b0aa; --ink-3: #7f8d88; --line: #3b4843;
+    --co2: #ec8a4a; --co2-soft: #3a2415; --ctl: #82b2dc; --ctl-soft: #172a3a; --open: #6dc288; --open-soft: #1c3324; --warn: #e6a03e; --focus: #82b2dc;
+    --sys-gas: #ff7ab8; --sys-air: #56cfe6; --sys-sensing: #f2c94c; --sys-control: #f1f4f2; --sys-control-2: #141c19; --sys-data: #a895ff; --sys-power: #f06060;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0f1513; --sheet: #141c19; --sky: #1a2327; --grid: #1f2a26; --ink: #dde6e1; --ink-2: #a2b0aa; --ink-3: #7f8d88; --line: #3b4843;
+  --co2: #ec8a4a; --co2-soft: #3a2415; --ctl: #82b2dc; --ctl-soft: #172a3a; --open: #6dc288; --open-soft: #1c3324; --warn: #e6a03e; --focus: #82b2dc;
+    --sys-gas: #ff7ab8; --sys-air: #56cfe6; --sys-sensing: #f2c94c; --sys-control: #f1f4f2; --sys-control-2: #141c19; --sys-data: #a895ff; --sys-power: #f06060;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 14.5px; line-height: 1.5; }
+button, input { font: inherit; color: inherit; }
+p { margin: 0; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.app { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; padding: 10px 16px; border-bottom: 1.5px solid var(--ink); background: var(--sheet); }
+.eyebrow, .label { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.12em; font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 600; margin: 0; line-height: 1.05; text-wrap: balance; letter-spacing: 0.01em; }
+h1 { font-size: 30px; }
+h2 { font-size: 24px; }
+h3 { font-size: 17px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-2); }
+.hdr-r { display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap; }
+.facts { display: flex; gap: 6px 16px; flex-wrap: wrap; font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-2); }
+.facts b { color: var(--ink); font-weight: 500; }
+.modes { display: flex; border: 1.5px solid var(--ink); }
+.modes button { background: var(--sheet); border: 0; border-right: 1px solid var(--line); padding: 7px 16px; cursor: pointer; font-family: var(--font-display); font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; font-size: 14px; color: var(--ink-2); }
+.modes button:last-child { border-right: 0; }
+@media (max-width: 1500px) { .modes button { padding: 7px 11px; letter-spacing: 0.07em; } }
+.modes button[aria-selected="true"] { background: var(--ink); color: var(--sheet); }
+.modes button:hover:not([aria-selected="true"]) { color: var(--ink); background: var(--grid); }
+
+.work { display: grid; grid-template-columns: minmax(0, 1fr) 420px; min-height: 0; }
+.stage { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: var(--sky); border-right: 1.5px solid var(--ink); }
+.stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.panel { overflow-y: auto; background: var(--paper); min-width: 0; }
+.panel-inner { display: grid; gap: 18px; padding: 16px 18px 28px; }
+@media (max-width: 880px) {
+  html, body { height: auto; }
+  .app { height: auto; }
+  .work { grid-template-columns: minmax(0, 1fr); }
+  .stage { height: 64vh; min-height: 360px; border-right: 0; border-bottom: 1.5px solid var(--ink); }
+  .panel { overflow: visible; }
+  .panel-inner { padding: 16px; }
+}
+
+/* Getting around: go-to menu, help sheet, panel handle */
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.goto select { font: inherit; font-size: 13.5px; color: var(--ink); background: var(--sheet); border: 1.5px solid var(--ink); padding: 6px 8px; max-width: 170px; cursor: pointer; }
+.helpbtn { width: 34px; height: 34px; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--sheet); color: var(--ink); font-family: var(--font-display); font-weight: 700; font-size: 16px; cursor: pointer; }
+.helpbtn:hover, .helpbtn[aria-expanded="true"] { background: var(--ink); color: var(--sheet); }
+.panel-handle { position: absolute; right: 0; top: 50%; transform: translateY(-50%); z-index: 4; width: 20px; height: 64px; padding: 0; border: 1.5px solid var(--ink); border-right: 0; background: var(--sheet); color: var(--ink); font-size: 16px; line-height: 1; cursor: pointer; }
+.panel-handle:hover { background: var(--ink); color: var(--sheet); }
+.work.wide { grid-template-columns: minmax(0, 1fr) 0; } .work.wide .panel { display: none; } .work.wide .stage { border-right: 0; }
+.stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(ellipse at 50% 45%, transparent 58%, rgba(8, 18, 14, 0.2) 100%); }
+.help { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: color-mix(in srgb, var(--ink) 45%, transparent); }
+.help[hidden] { display: none; }
+.help-card { width: min(100%, 860px); max-height: 100%; overflow: auto; background: var(--sheet); color: var(--ink); border: 1.5px solid var(--ink); padding: 18px 20px; display: grid; gap: 14px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.3); }
+.help-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.help-head h2 { margin: 0; font-family: var(--font-display); font-size: 24px; }
+.help-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 22px; }
+.help-grid h3 { margin: 0 0 6px; padding-bottom: 4px; border-bottom: 1.5px solid var(--ink); }
+.help-grid ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; font-size: 14px; color: var(--ink-2); }
+.help-grid b { color: var(--ink); }
+.help kbd { display: inline-block; font-family: var(--font-mono); font-size: 12px; color: var(--ink); border: 1px solid var(--ink-3); border-bottom-width: 2px; padding: 0 5px; margin-right: 3px; background: var(--paper); }
+.help-foot { display: flex; gap: 8px; flex-wrap: wrap; }
+.help .btn.primary { background: var(--ink); color: var(--sheet); }
+@media (max-width: 1640px) { .facts span:first-child { display: none; } }
+@media (max-width: 880px) { .panel-handle { display: none; } .goto select { max-width: 130px; } }
+
+/* A quieter stage: layers menu, corner buttons, expand */
+.hud.tl { right: 54px; }
+.pop-wrap { position: relative; display: inline-flex; }
+.pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 6; display: grid; gap: 4px; padding: 6px; background: var(--sheet); border: 1.5px solid var(--ink); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18); }
+.pop[hidden] { display: none; }
+.pop .chip { justify-content: flex-start; backdrop-filter: none; }
+.chip.corner { cursor: pointer; color: var(--ink); border: 1.5px solid var(--ink); font-weight: 600; }
+.chip.corner:hover { background: var(--ink); color: var(--sheet); }
+.stage:not(.tour-open) #tour, .stage.tour-open #tourOpen { display: none; }
+.stage:not(.loop-open) #sysLoop, .stage.loop-open #sysLoopOpen { display: none; }
+.tour-row button.x { margin-left: auto; border-color: transparent; background: none; font-size: 13px; }
+.tour { position: relative; }
+.tour button.x.float { position: absolute; top: 4px; right: 4px; width: 26px; height: 24px; border: 0; background: none; cursor: pointer; color: var(--ink-2); font-size: 13px; z-index: 1; }
+.tour button.x:hover { color: var(--ink); }
+.sysloop > .tour-row { padding-right: 26px; }
+.expand { position: absolute; top: 10px; right: 10px; z-index: 5; width: 34px; height: 30px; display: grid; place-items: center; padding: 0; border: 1.5px solid var(--ink); background: color-mix(in srgb, var(--sheet) 92%, transparent); color: var(--ink); cursor: pointer; backdrop-filter: blur(3px); }
+.expand:hover, .expand[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+.expand .in, .expand[aria-pressed="true"] .out { display: none; } .expand[aria-pressed="true"] .in { display: inline; }
+body.expanded .top { display: none; }
+body.expanded .app { grid-template-rows: minmax(0, 1fr); }
+.panel-handle.nudge { animation: nudge 0.9s ease 2; }
+@keyframes nudge { 0%, 100% { width: 20px; } 50% { width: 34px; background: var(--ink); color: var(--sheet); } }
+@media (prefers-reduced-motion: reduce) { .panel-handle.nudge { animation: none; background: var(--ink); color: var(--sheet); } }
+@media (max-width: 880px) { body.expanded .panel { display: none; } body.expanded .stage { height: 100vh; height: 100dvh; } }
+
+/* Stage overlays */
+.hud { position: absolute; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; pointer-events: none; z-index: 4; }
+.hud > * { pointer-events: auto; }
+.hud.tl { top: 10px; left: 10px; right: 10px; }
+.hud.bl { bottom: 10px; left: 10px; right: 10px; align-items: flex-end; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--line); background: color-mix(in srgb, var(--sheet) 90%, transparent); font-size: 12.5px; color: var(--ink-2); white-space: nowrap; backdrop-filter: blur(3px); }
+button.chip { cursor: pointer; }
+button.chip[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); background: var(--sheet); font-weight: 600; }
+button.chip:hover { color: var(--ink); border-color: var(--ink-2); }
+.chip i { width: 10px; height: 10px; display: inline-block; flex: none; }
+.sep { width: 1px; height: 18px; background: var(--line); margin: 0 2px; }
+#labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
+.tag { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer; border: 1.5px solid var(--ink); background: var(--sheet); color: var(--ink); font-family: var(--font-mono); font-size: 12.5px; font-weight: 500; line-height: 1; padding: 3px 6px; min-width: 26px; text-align: center; will-change: transform; }
+.tag.co2 { border-color: var(--co2); background: var(--co2-soft); }
+.tag.ctl { border-color: var(--ctl); background: var(--ctl-soft); }
+.tag.open { border-color: var(--open); background: var(--open-soft); }
+.tag.out { border-style: dashed; border-color: var(--ink-3); color: var(--ink-2); }
+.tag small { font-size: 10px; margin-left: 3px; opacity: 0.8; }
+.tag[aria-current="true"] { background: var(--ink); color: var(--sheet); border-color: var(--ink); }
+.note { position: absolute; left: 0; top: 0; font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.1em; font-size: 11.5px; font-weight: 600; color: var(--ink-2); background: color-mix(in srgb, var(--sheet) 82%, transparent); padding: 1px 5px; white-space: nowrap; will-change: transform; }
+.note.approx { font-weight: 500; font-style: italic; }
+.tooltip { position: absolute; pointer-events: none; padding: 4px 8px; background: var(--ink); color: var(--sheet); font-size: 12.5px; white-space: nowrap; transform: translate(12px, -50%); z-index: 6; }
+.fail { position: absolute; inset: 0; display: grid; place-content: center; padding: 24px; text-align: center; color: var(--ink-2); z-index: 7; background: var(--sheet); }
+.loading { position: absolute; inset: 0; display: grid; place-content: center; color: var(--ink-2); font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.14em; z-index: 5; background: var(--sky); }
+
+/* How-it-works strip */
+.tour { display: grid; gap: 6px; max-width: min(100%, 640px); border: 1.5px solid var(--ink); background: color-mix(in srgb, var(--sheet) 94%, transparent); padding: 8px 10px; backdrop-filter: blur(3px); }
+.tour-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tour-row .label { margin-right: 4px; }
+.tour-row button { min-width: 28px; height: 26px; border: 1px solid var(--line); background: var(--sheet); cursor: pointer; font-family: var(--font-mono); font-size: 12.5px; color: var(--ink-2); padding: 0 7px; }
+.tour-row button[aria-current="true"] { background: var(--ink); color: var(--sheet); border-color: var(--ink); }
+.tour-row button:hover:not([aria-current="true"]) { border-color: var(--ink-2); color: var(--ink); }
+.tour-cap { font-size: 13.5px; }
+.walkbox { flex: 1 1 280px; }
+.pad { display: grid; grid-template-columns: repeat(3, 40px); grid-auto-rows: 40px; gap: 4px; margin-left: auto; }
+.pad button { border: 1.5px solid var(--ink); background: color-mix(in srgb, var(--sheet) 92%, transparent); color: var(--ink); font-size: 14px; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pad button:active, .pad button[data-on="true"] { background: var(--ink); color: var(--sheet); }
+.crosshair { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; pointer-events: none; z-index: 3; }
+.crosshair::before, .crosshair::after { content: ""; position: absolute; background: rgba(255,255,255,0.9); box-shadow: 0 0 0 1px rgba(0,0,0,0.35); }
+.crosshair::before { left: 6px; top: 0; width: 2px; height: 14px; } .crosshair::after { top: 6px; left: 0; height: 2px; width: 14px; }
+.tour-cap b { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.08em; font-size: 14.5px; margin-right: 6px; }
+
+/* Panel */
+.sec { display: grid; gap: 10px; }
+.sec + .sec { border-top: 1px solid var(--line); padding-top: 16px; }
+.muted { color: var(--ink-2); }
+.small { font-size: 13px; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border: 1px solid var(--line); font-size: 12.5px; font-weight: 500; white-space: nowrap; }
+.pill.co2 { border-color: var(--co2); background: var(--co2-soft); }
+.pill.ctl { border-color: var(--ctl); background: var(--ctl-soft); }
+.pill.open { border-color: var(--open); background: var(--open-soft); }
+.pill.out { border-style: dashed; color: var(--ink-2); }
+.pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.linkbtn { background: none; border: 0; padding: 0; cursor: pointer; color: var(--ctl); font-size: 13px; text-decoration: underline; text-underline-offset: 2px; }
+.btn { border: 1.5px solid var(--ink); background: var(--sheet); padding: 5px 12px; cursor: pointer; font-family: var(--font-display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; font-size: 13.5px; }
+.btn:hover { background: var(--ink); color: var(--sheet); }
+.btn[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
+.btn:disabled { opacity: 0.4; cursor: default; background: var(--sheet); color: var(--ink); }
+.btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.tile { border: 1px solid var(--line); background: var(--sheet); padding: 7px 9px; display: grid; gap: 1px; min-width: 0; }
+.tile b { font-family: var(--font-mono); font-weight: 500; font-size: 19px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.tile span { font-size: 11.5px; color: var(--ink-2); }
+.kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; font-size: 13.5px; margin: 0; }
+.kv dt { color: var(--ink-2); }
+.kv dd { margin: 0; }
+ul.list { margin: 0; padding-left: 18px; display: grid; gap: 3px; font-size: 13.5px; }
+.chart { border: 1px solid var(--line); background: var(--sheet); padding: 8px 8px 4px; }
+.chart svg { display: block; width: 100%; height: auto; }
+.chart .cap { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--ink-2); padding: 0 2px 4px; }
+
+table.sched { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+table.sched th { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.1em; font-size: 12px; font-weight: 600; color: var(--ink-2); text-align: left; padding: 4px 6px; border-bottom: 1.5px solid var(--ink); }
+table.sched td { padding: 5px 6px; border-bottom: 1px solid var(--line); vertical-align: baseline; }
+table.sched td.n, table.sched th.n { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+table.sched tbody tr { cursor: pointer; }
+table.sched tbody tr:hover { background: var(--grid); }
+table.sched tr[aria-current="true"] { background: var(--ink); color: var(--sheet); }
+.dot { display: inline-block; width: 9px; height: 9px; margin-right: 7px; vertical-align: 0; }
+.dot.co2 { background: var(--co2); } .dot.ctl { background: var(--ctl); } .dot.open { background: var(--open); } .dot.out { border: 1px dashed var(--ink-3); }
+.warnline { border-left: 3px solid var(--warn); padding: 2px 0 2px 9px; font-size: 13px; }
+
+/* Inspector */
+.ctl-row { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; gap: 10px; align-items: center; font-size: 13.5px; }
+.ctl-row input[type="range"] { width: 100%; accent-color: var(--ink); }
+ol.parts { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1.5px solid var(--ink); }
+ol.parts li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 2px 8px; padding: 7px 6px; border-bottom: 1px solid var(--line); cursor: pointer; }
+ol.parts li:hover { background: var(--grid); }
+ol.parts li[aria-current="true"] { background: var(--ink); color: var(--sheet); }
+ol.parts li[aria-current="true"] .d { color: color-mix(in srgb, var(--sheet) 80%, transparent); }
+ol.parts li[data-off="true"] { opacity: 0.4; }
+ol.parts .k { font-family: var(--font-mono); font-size: 12px; color: var(--ink-3); padding-top: 2px; }
+ol.parts li[aria-current="true"] .k { color: inherit; }
+ol.parts .n { font-weight: 600; }
+ol.parts .d { grid-column: 2; font-size: 13px; color: var(--ink-2); }
+
+/* Chamber system mode */
+#sysLabels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
+.slab { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer; border: 1px solid var(--ink-2); border-left: 4px solid var(--ink-2); background: color-mix(in srgb, var(--sheet) 92%, transparent); color: var(--ink); font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; font-weight: 600; line-height: 1.15; padding: 2px 6px 2px 5px; white-space: nowrap; will-change: transform; }
+.slab:hover { background: var(--sheet); border-color: var(--ink); }
+.slab[aria-current="true"] { background: var(--ink); color: var(--sheet); border-color: var(--ink); }
+.slab[data-sub="gas"] { border-left-color: var(--sys-gas); } .slab[data-sub="air"] { border-left-color: var(--sys-air); } .slab[data-sub="sensing"] { border-left-color: var(--sys-sensing); }
+.slab[data-sub="control"] { border-left-color: var(--sys-control); } .slab[data-sub="data"] { border-left-color: var(--sys-data); } .slab[data-sub="power"] { border-left-color: var(--sys-power); }
+.slab.brk { pointer-events: none; cursor: default; border: 1px dashed var(--ink-2); font-weight: 500; font-style: italic; letter-spacing: 0.06em; text-transform: none; font-family: var(--font-body); font-size: 11.5px; color: var(--ink-2); padding: 1px 6px; }
+.slab.isle { pointer-events: none; cursor: default; border: 0; border-bottom: 1.5px solid var(--ink); background: none; font-size: 12.5px; letter-spacing: 0.14em; padding: 0 2px 1px; color: var(--ink); text-shadow: 0 0 3px var(--sky), 0 0 3px var(--sky); }
+.sw { display: inline-block; width: 26px; height: 10px; flex: none; vertical-align: middle; }
+.chip .sw { width: 22px; }
+.sysloop { max-width: min(100%, 720px); }
+.sysloop .tour-row button.nav { padding: 0 9px; font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+.sysloop .gap { width: 1px; height: 18px; background: var(--ink-2); margin: 0 3px; }
+.sysloop .tour-cap .det { display: block; margin-top: 3px; font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-2); }
+.flag { display: inline-flex; align-items: center; gap: 6px; padding: 2px 9px; border: 1.5px solid var(--ink); font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.1em; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.flag.likely { border-style: dashed; }
+.flag.confirm { border-color: var(--warn); border-left-width: 6px; }
+.flag.repo { border-color: var(--ink-3); color: var(--ink-2); }
+.detline { font-family: var(--font-mono); font-size: 12px; color: var(--ink-2); border-left: 2px solid var(--line); padding-left: 9px; }
+.confline { border-left: 3px solid var(--warn); padding: 2px 0 2px 9px; font-size: 13px; }
+ul.leg { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1.5px solid var(--ink); }
+ul.leg li { border-bottom: 1px solid var(--line); }
+ul.leg button { display: grid; grid-template-columns: 30px minmax(0, 1fr) max-content; gap: 2px 8px; align-items: center; width: 100%; text-align: left; background: none; border: 0; padding: 7px 6px; cursor: pointer; }
+ul.leg button:hover { background: var(--grid); }
+ul.leg .n { font-weight: 600; }
+ul.leg .d { grid-column: 2 / 4; font-size: 13px; color: var(--ink-2); }
+ul.leg .st { font-family: var(--font-mono); font-size: 11.5px; color: var(--ink-2); }
+ul.leg button[aria-pressed="false"] .sw, ul.leg button[aria-pressed="false"] .n { opacity: 0.4; }
+.cyc-row { display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: baseline; font-size: 13px; }
+.cyc-row b { font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; }
+.illus { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.1em; font-size: 12px; font-weight: 600; color: var(--ink); border: 1.5px solid var(--warn); border-left-width: 6px; padding: 2px 8px; display: inline-block; }
+.subsec { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 4px; display: grid; gap: 10px; }
+@media (max-width: 880px) { .sysloop .tour-cap .txt, .sysloop .tour-cap .det { display: none; } }
+.varnote { border: 1px solid var(--line); background: var(--sheet); padding: 9px 11px; display: grid; gap: 6px; font-size: 13.5px; }
+.sys-banner { border-color: var(--warn); color: var(--ink); background: var(--sheet); font-weight: 600; }
+details.conf summary { cursor: pointer; font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.1em; font-size: 17px; font-weight: 600; color: var(--ink-2); }
+details.conf ul { margin-top: 10px; }
+@media (max-width: 880px) { .sysloop .tour-cap { font-size: 13px; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Forest Ecology Lab · Maynooth University</div>
+      <h1>Future Forests Site Twin</h1>
+    </div>
+    <div class="hdr-r">
+      <div class="facts" aria-label="Site summary">
+        <span><b>12</b> plots · <b>8</b> chambers · <b>672</b> seedlings</span>
+        <span>readings as of <b id="snapAt"></b></span>
+      </div>
+      <label class="goto"><span class="vh">Go to</span><select id="goTo" aria-label="Go to a view, a plot or a piece of equipment"><option value="">Go to…</option></select></label>
+      <nav class="modes" role="tablist" aria-label="View">
+        <button role="tab" id="tabSite" aria-selected="true">Site</button>
+        <button role="tab" id="tabSystem" aria-selected="false">Chamber system</button>
+        <button role="tab" id="tabInspect" aria-selected="false">Take apart</button>
+      </nav>
+      <button class="helpbtn" id="helpBtn" aria-expanded="false" aria-controls="help" aria-label="How to use the twin" title="How to use the twin (?)">?</button>
+    </div>
+  </header>
+
+  <main class="work">
+    <section class="stage" id="stage" aria-label="3D model">
+      <div class="loading" id="loading">Building the model…</div>
+      <canvas id="c" role="img" aria-label="3D model of the Future Forests field site: fifteen plot positions in three columns of five, eight polycarbonate chambers, the CO2 supply from the tank store to the manifold and chambers, and the RS-485 data bus to the Raspberry Pi. The panel beside it lists the same plots and components as text."></canvas>
+      <div id="labels"></div>
+      <div id="sysLabels" hidden></div>
+      <div class="hud tl" id="hudSite">
+        <button class="chip" id="vIso" aria-pressed="true">Site view</button>
+        <button class="chip" id="vPlan" aria-pressed="false">Plan view</button>
+        <button class="chip" id="vWalk" aria-pressed="false">Walk</button>
+        <span class="sep"></span>
+        <span class="pop-wrap"><button class="chip" id="layersBtn" aria-expanded="false" aria-controls="layersPop">Layers ▾</button>
+        <span class="pop" id="layersPop" hidden>
+        <button class="chip layer" data-layer="skins" aria-pressed="true">Polycarbonate</button>
+        <button class="chip layer" data-layer="co2" aria-pressed="true"><i style="background:var(--co2)"></i>CO₂ path</button>
+        <button class="chip layer" data-layer="bus" aria-pressed="true"><i style="background:var(--ctl)"></i>RS-485 bus</button>
+        <button class="chip layer" data-layer="plants" aria-pressed="true"><i style="background:var(--open)"></i>Seedlings</button>
+        <button class="chip layer" data-layer="notes" aria-pressed="true">Labels</button>
+        </span></span>
+      </div>
+      <div class="hud tl" id="hudInspect" hidden>
+        <button class="chip" id="backSite">← Back to the site</button>
+        <span class="chip" id="inspName"></span>
+      </div>
+      <div class="hud tl" id="hudSystem" hidden>
+        <button class="chip" id="sysVChamber" aria-pressed="true">Chamber</button>
+        <button class="chip" id="sysVChain" aria-pressed="false">Whole chain</button>
+        <span class="sep"></span>
+        <span id="sysLayerChips" style="display:contents"></span>
+        <span class="sep"></span>
+        <button class="chip" id="sysSkins" aria-pressed="true" aria-label="Show the polycarbonate walls and roof">Polycarbonate</button>
+        <button class="chip" id="sysNotes" aria-pressed="true" aria-label="Show labels on the model">Labels</button>
+        <span class="chip sys-banner" id="sysBanner" hidden></span>
+      </div>
+      <div class="hud bl" id="hudSysLoop" hidden>
+        <button class="chip corner" id="sysLoopOpen" aria-expanded="false" aria-controls="sysLoop">▶ Follow the loop</button>
+        <div class="tour sysloop" id="sysLoop">
+          <button class="x float" id="sysLoopClose" aria-label="Close Follow the loop">✕</button>
+          <div class="tour-row"><span class="label">Follow the loop</span><span id="sysLoopBtns" class="tour-row"></span><button class="nav" id="sysPrev" aria-label="Previous step">← Back</button><button class="nav" id="sysNext" aria-label="Next step">Next →</button></div>
+          <div class="tour-cap" id="sysLoopCap"></div>
+        </div>
+      </div>
+      <div class="hud bl" id="hudTour">
+        <button class="chip corner" id="tourOpen" aria-expanded="false" aria-controls="tour">▶ How it works</button>
+        <div class="tour" id="tour">
+          <div class="tour-row"><span class="label">How it works</span><span id="tourBtns" class="tour-row"></span><button class="x" id="tourClose" aria-label="Close How it works">✕</button></div>
+          <div class="tour-cap" id="tourCap">Follow the CO₂ from the tanks to the leaves, and the readings back to the database. Or drag to orbit, scroll to zoom, and click anything.</div>
+        </div>
+        <span class="chip" id="doseChip"></span>
+      </div>
+      <div class="hud bl" id="hudWalk" hidden>
+        <div class="tour walkbox">
+          <div class="tour-row"><span class="label">Walk</span><button id="wGuide" aria-pressed="false">▶ Guided walk</button><button id="wExit">Exit</button></div>
+          <div class="tour-cap" id="walkCap">W A S D or the arrow keys to move, drag to look round, hold Shift to hurry. Click any equipment to take it apart. Chamber 7's door is open.</div>
+        </div>
+        <div class="pad" role="group" aria-label="Move">
+          <span></span><button data-k="f" aria-label="Walk forward">▲</button><span></span>
+          <button data-k="tl" aria-label="Turn left">◀</button><button data-k="b" aria-label="Walk back">▼</button><button data-k="tr" aria-label="Turn right">▶</button>
+        </div>
+      </div>
+      <button class="expand" id="expandBtn" aria-pressed="false" aria-label="Expand the model to fill the screen" title="Fill the screen (F)"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path class="out" d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.8"/><path class="in" d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+      <button class="panel-handle" id="panelToggle" aria-pressed="false" aria-label="Hide the side panel">›</button>
+      <div class="crosshair" id="crosshair" hidden></div>
+      <div class="tooltip" id="tip" hidden></div>
+    </section>
+
+    <aside class="panel" id="panel">
+      <div class="panel-inner" id="panelSite">
+        <div class="sec" id="detail"></div>
+        <div class="sec">
+          <div class="head"><h3>Plot schedule</h3><span class="small muted">numbered by column, south to north</span></div>
+          <table class="sched" id="sched">
+            <thead><tr><th class="n">Plot</th><th>Type</th><th>Unit</th><th class="n">CO₂ ppm</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="sec">
+          <h3>Still open</h3>
+          <ul class="list" id="openPoints"></ul>
+        </div>
+      </div>
+      <div class="panel-inner" id="panelSystem" hidden>
+        <div class="sec" id="sysHead"></div>
+        <div class="sec" id="sysSheet"></div>
+        <div class="sec" id="sysLegend"></div>
+        <div class="sec" id="sysCycle"></div>
+        <div class="sec" id="sysVariants"></div>
+        <div class="sec" id="sysParts"></div>
+        <div class="sec" id="sysConfirm"></div>
+      </div>
+      <div class="panel-inner" id="panelInspect" hidden></div>
+    </aside>
+  </main>
+</div>
+<div class="help" id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+  <div class="help-card">
+    <div class="help-head"><h2 id="helpTitle">Finding your way round</h2><button class="btn" id="helpClose" data-close>Close</button></div>
+    <div class="help-grid">
+      <section><h3>Look</h3><ul>
+        <li><kbd>Drag</kbd> to orbit the site</li><li><kbd>Scroll</kbd> or pinch to zoom</li><li><kbd>Right-drag</kbd> or two fingers to pan</li><li><b>Site view</b> and <b>Plan view</b> reset the camera</li></ul></section>
+      <section><h3>Click</h3><ul>
+        <li>A <b>plot</b> shows its readings and charts</li><li>Any <b>equipment</b> (controller, Pi, blower, hive, manifold, tank store, shed, cabin) opens it to take apart</li><li><b>Go to…</b> in the header jumps straight to any plot or item</li><li>The corner button at the top right (or <kbd>F</kbd>) fills the screen with the model; the <b>›</b> tab on the right edge hides or shows the side panel</li></ul></section>
+      <section><h3>Explore</h3><ul>
+        <li><b>How it works</b>, bottom-left of the model, follows the CO₂ from tank to leaf in seven stops</li><li><b>Walk</b> goes round on foot: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, drag to look, <kbd>Shift</kbd> to hurry, <kbd>Esc</kbd> to leave</li><li><b>Chamber system</b> shows one chamber's gas, control, data and power</li><li>Press <kbd>?</kbd> for this sheet at any time</li></ul></section>
+    </div>
+    <div class="help-foot"><button class="btn primary" data-close>Start exploring</button><button class="btn" data-go="#walk">Take the walk</button><button class="btn" data-go="#apart-controller-7">Take a controller apart</button></div>
+  </div>
+</div>
+
+<script src="js/vendor/three.min.js"></script>
+<script src="js/vendor/OrbitControls.js"></script>
+<script src="js/vendor/BufferGeometryUtils.js"></script>
+<script src="js/core.js"></script>
+<script src="js/env.js"></script>
+<script src="js/parts/oak.js"></script>
+<script src="js/parts/birch.js"></script>
+<script src="js/parts/stand.js"></script>
+<script src="js/parts/chamber.js"></script>
+<script src="js/parts/controller.js"></script>
+<script src="js/parts/pi.js"></script>
+<script src="js/parts/blower.js"></script>
+<script src="js/parts/hive.js"></script>
+<script src="js/parts/manifold.js"></script>
+<script src="js/parts/ground.js"></script>
+<script src="js/parts/buildings.js"></script>
+<script src="js/parts/boundary.js"></script>
+<script src="js/parts/sysprops.js"></script>
+<script src="js/data.js"></script>
+<script src="js/sysdata.js"></script>
+<script src="js/system.js"></script>
+<script src="js/app.js"></script>
+<script src="js/ux.js"></script>
+</body>
+</html>
